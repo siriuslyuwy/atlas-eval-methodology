@@ -1,0 +1,18 @@
+# Nothing operational should ever reach this repository.
+# These entries are a backstop, not the control — the control is that
+# harness source, keys, and client data are never copied here in the first place.
+
+.env
+.env.*
+*.key
+*.pem
+secrets/
+node_modules/
+
+# raw capture files and internal ledgers stay in the private repo
+_raw-*.json
+*-ledger.json
+buyer-*.json
+coverage-*.json
+untested-backlog.json
+verified-master.json

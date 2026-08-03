@@ -1,0 +1,103 @@
+{
+  "_note": "Three records from the Atlas published dataset, illustrating the record schema. Record 1 is real and independently checkable on Base — that is the point of the design. Records 2 and 3 carry adverse or inconclusive findings and are anonymized: identifiers and transaction hashes redacted. Named adverse findings live on 402atlas.com attached to their evidence. See SCHEMA.md for what each field decides.",
+  "_generated": "2026-07-31",
+  "_schema_version": "v166",
+
+  "reading_guide": {
+    "_READ_FIRST": "This catalog mixes TWO verdicts. Read each record's `verdict` before acting. A verdict:\"failed\" entry is a paid-tested AVOID finding — never present it as verified or usable.",
+    "verdict": {
+      "verified": "Paid-tested with on-chain receipt; response matched the service's own claim → usable.",
+      "failed": "Paid-tested with on-chain receipt; returned mock / empty / fabricated / off-claim content → AVOID. Surface only as a 'do not use' finding.",
+      "evidence-insufficient": "Our input was too weak to decide. NOT an adverse finding about the service. Queued for re-test."
+    },
+    "evidence_grade": {
+      "A": "Verified against external ground truth (independently re-checkable).",
+      "B": "Verified via control group / hard-coded-value puncture test.",
+      "C": "Only happy-path / transport verified (flagged for re-test).",
+      "_warn": "evidence_grade is verification STRENGTH, not the verdict. A grade-C verified service is still paid-tested verified; a grade-A failed service is still an AVOID."
+    }
+  },
+
+  "confidence_summary": {
+    "total_paid_tested": 166,
+    "verified": 153,
+    "avoid_failed": 13,
+    "by_evidence_grade": { "A": 101, "B": 58, "C": 2, "n/a": 5 },
+    "note": "Published product = verified (worth buying) + failed (paid-tested, ruled avoid). evidence-insufficient / dead / non-content entries are not published."
+  },
+
+  "records": [
+    {
+      "sid": "2s-io",
+      "name": "2s.io",
+      "domain": "2s.io",
+      "endpoint": "/api/domain/whois",
+      "category": "Utility / Dev tools",
+      "priceUsd": 0.001,
+      "confidence": "exact",
+      "verdict": "verified",
+      "evidence_grade": "A",
+      "evidence_grade_basis": "external ground-truth check — returned registrar, nameservers and registration date for a well-known domain are independently checkable against public registry data",
+      "description": "Modern WHOIS via RDAP. Query: domain. Returns { domain, ldhName, handle, registrar, registeredAt, expiresAt, updatedAt, statuses, nameservers, dnssecSigned, rdapUrl }.",
+      "response": "{\"data\":{\"ok\":true,\"items\":[{\"domain\":\"google.com\",\"handle\":\"2138514_DOMAIN_COM-VRSN\",\"registrar\":{\"name\":\"MarkMonitor Inc.\",\"ianaId\":\"292\"},\"registeredAt\":\"1997-09-15T04:00:00Z\",\"expiresAt\":\"2028-09-14T04:00:00Z\",\"nameservers\":[\"ns1.google.com\",\"ns2.google.com\",\"ns3.google.com\",\"ns4.google.com\"],\"dnssecSigned\":false}],\"total\":1,\"source\":{\"provider\":\"RDAP (RFC 7483) via IANA bootstrap\"}}}",
+      "request": {
+        "method": "GET",
+        "url": "https://2s.io/api/domain/whois?domain=google.com",
+        "input_note": "domain=google.com",
+        "usage": "This exact request returned the captured `response`. Replace placeholder values with your real input — the request shape is what works."
+      },
+      "tx": "0x1bfa5cea0f12ba611c8de54a0d5f92dbae21ed9b0c8520727a4867fa6b4a5604",
+      "txUrl": "https://basescan.org/tx/0x1bfa5cea0f12ba611c8de54a0d5f92dbae21ed9b0c8520727a4867fa6b4a5604",
+      "tested": "2026-06-15"
+    },
+
+    {
+      "sid": "service-a-REDACTED",
+      "name": "Service A (anonymized)",
+      "domain": "REDACTED",
+      "endpoint": "GET /api/vaults",
+      "category": "Crypto Analytics",
+      "priceUsd": 0.003,
+      "confidence": "exact",
+      "verdict": "failed",
+      "evidence_grade": "A",
+      "evidence_grade_basis": "external ground-truth check — the service claims to return vault summaries ranked by yield; the underlying protocol demonstrably has active vaults, so an empty set with a total of zero contradicts observable reality rather than merely looking sparse",
+      "description": "Get vault summaries sorted by APR.",
+      "response": "{\"count\":0,\"totalVaults\":0,\"sortedBy\":\"apr_descending\",\"vaults\":[],\"cachedUntil\":\"2026-07-10T20:55:09.578Z\"}",
+      "request": {
+        "method": "GET",
+        "url": "REDACTED",
+        "usage": "Paid call settled on chain. HTTP 200, well-formed JSON, zero content."
+      },
+      "tx": "REDACTED",
+      "txUrl": "REDACTED",
+      "tested": "2026-06-05",
+      "_why_this_is_a_finding": "The paywall is real and the payment settled — a free-probe index would score this as a healthy paid service. It is only visible as a failure because the output was bought and checked against what the service claims to sell. This is the case paid testing exists for."
+    },
+
+    {
+      "sid": "service-b-REDACTED",
+      "name": "Service B (anonymized)",
+      "domain": "REDACTED",
+      "endpoint": "POST /slug",
+      "category": "Utility / Dev tools",
+      "priceUsd": 0.001,
+      "confidence": "exact",
+      "verdict": "evidence-insufficient",
+      "evidence_grade": null,
+      "evidence_grade_basis": "none — input was not designed; see method-notes/content-truth-input-design.md",
+      "description": "Slug generation from arbitrary text.",
+      "response": "{\"slug\":\"test\"}",
+      "request": {
+        "method": "POST",
+        "url": "REDACTED",
+        "input_note": "text=\"test\"",
+        "usage": "Placeholder input. Output equals input, so a real slugifier and a bare echo are indistinguishable from this response."
+      },
+      "tx": "REDACTED",
+      "txUrl": "REDACTED",
+      "tested": "2026-06-14",
+      "_why_this_is_not_a_failure": "The money was spent and the question is still open — but that is our fault, not the service's. Publishing this as an adverse finding would convert a testing error into an accusation. Held out of the published product and queued for re-test with an input that would expose an echo (e.g. text containing spaces, capitals and punctuation, where a real slugifier must transform and an echo cannot)."
+    }
+  ]
+}
